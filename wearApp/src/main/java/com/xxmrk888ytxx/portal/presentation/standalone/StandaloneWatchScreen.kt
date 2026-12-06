@@ -66,6 +66,7 @@ fun StandaloneWatchScreen(
     var savedPair by remember { mutableStateOf<PortalPairingStore.SavedPair?>(null) }
     var connected by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var pendingRequest by remember { mutableStateOf(false) }
     var pendingRequestId by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf("Подключите часы к ПК через Bluetooth в настройках Wear OS и Windows.") }
 
@@ -91,12 +92,13 @@ fun StandaloneWatchScreen(
         savedPair = store.load()
     }
 
-    LaunchedEffect(permissionGranted) {
+    LaunchedEffect(permissionGranted, savedPair) {
         if (permissionGranted) {
             refreshBondedDevices()
             val saved = savedPair
             if (saved != null) {
                 val bonded = bondedPcs.firstOrNull { it.address.equals(saved.macAddress, true) }
+                if (bonded != null) selectedPc = bonded
                 if (bonded != null) {
                     selectedPc = bonded
                     busy = true
@@ -116,10 +118,12 @@ fun StandaloneWatchScreen(
             when (event) {
                 is PortalWatchEvent.ConnectionChanged -> connected = event.connected
                 is PortalWatchEvent.UnlockRequested -> {
+                    pendingRequest = true
                     pendingRequestId = event.requestId
                     message = "Запрос на разблокировку от Windows"
                 }
                 is PortalWatchEvent.RequestCancelled -> {
+                    pendingRequest = false
                     pendingRequestId = null
                     message = "Запрос на разблокировку отменён"
                 }
@@ -250,13 +254,15 @@ fun StandaloneWatchScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) { Text("Разблокировать ПК") }
 
-                            pendingRequestId?.let { requestId ->
+                            if (pendingRequest) {
+                                val requestId = pendingRequestId
                                 Text("Разрешить разблокировку?")
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(onClick = {
                                         scope.launch {
                                             runCatching { session.respondToUnlock(requestId, true) }
                                                 .onFailure { message = it.message ?: "Ошибка ответа" }
+                                            pendingRequest = false
                                             pendingRequestId = null
                                         }
                                     }) { Text("Да") }
