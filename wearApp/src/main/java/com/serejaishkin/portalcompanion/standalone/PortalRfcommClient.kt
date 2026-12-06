@@ -138,9 +138,10 @@ object PortalBtMessages {
         .put("type", "unlock_request")
         .put("clientId", clientId)
 
-    fun hostUnlockResponse(status: String, requestId: String?) = JSONObject()
+    fun hostUnlockResponse(clientId: String, approved: Boolean, requestId: String?) = JSONObject()
         .put("type", "host_unlock_response")
-        .put("status", status)
+        .put("clientId", clientId)
+        .put("status", if (approved) "ok" else "rejected")
         .apply { if (!requestId.isNullOrBlank()) put("requestId", requestId) }
 
     fun hostUnlockCancel(clientId: String, requestId: String?) = JSONObject()
