@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.Composable
@@ -29,15 +28,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import android.content.pm.PackageManager
-import android.Manifest
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.OutlinedButton
-import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TextButton
 import androidx.wear.compose.material3.TimeText
@@ -142,8 +137,7 @@ fun StandaloneWatchScreen(
 
     PortalTheme {
         AppScaffold(timeText = { TimeText() }) {
-            ScreenScaffold {
-                Column(
+            Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
@@ -270,6 +264,7 @@ fun StandaloneWatchScreen(
                                         scope.launch {
                                             runCatching { session.respondToUnlock(requestId, false) }
                                                 .onFailure { message = it.message ?: "Ошибка ответа" }
+                                            pendingRequest = false
                                             pendingRequestId = null
                                         }
                                     }) { Text("Нет") }
@@ -294,7 +289,6 @@ fun StandaloneWatchScreen(
                         }
                     }
                 }
-            }
         }
     }
 }
