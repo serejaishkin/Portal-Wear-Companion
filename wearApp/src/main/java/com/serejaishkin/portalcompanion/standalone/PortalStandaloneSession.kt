@@ -77,7 +77,7 @@ class PortalStandaloneSession(
         disconnect()
         val socket = PortalRfcommClient.connect(context, macAddress)
         try {
-            socket.send(PortalBtMessages.register(clientId))
+            socket.send(PortalBtMessages.register())
             connection = socket
             activeClientId = clientId
             _events.emit(PortalWatchEvent.ConnectionChanged(true))
