@@ -59,6 +59,7 @@ fun StandaloneWatchScreen(
     var selectedPc by remember { mutableStateOf<BondedPc?>(null) }
     var pairingCode by remember { mutableStateOf("") }
     var savedPair by remember { mutableStateOf<PortalPairingStore.SavedPair?>(null) }
+    var pairingLoaded by remember { mutableStateOf(false) }
     var connected by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var pendingRequest by remember { mutableStateOf(false) }
@@ -85,15 +86,15 @@ fun StandaloneWatchScreen(
 
     LaunchedEffect(Unit) {
         savedPair = store.load()
+        pairingLoaded = true
     }
 
-    LaunchedEffect(permissionGranted, savedPair) {
-        if (permissionGranted) {
+    LaunchedEffect(permissionGranted, pairingLoaded) {
+        if (permissionGranted && pairingLoaded) {
             refreshBondedDevices()
             val saved = savedPair
             if (saved != null) {
                 val bonded = bondedPcs.firstOrNull { it.address.equals(saved.macAddress, true) }
-                if (bonded != null) selectedPc = bonded
                 if (bonded != null) {
                     selectedPc = bonded
                     busy = true
