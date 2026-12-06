@@ -2,7 +2,7 @@
 
 ## Goal
 
-The Wear OS app must communicate directly with Portal for Windows. An Android phone and Wear Data Layer must not be required for pairing, device discovery, unlock requests, or approval.
+The Wear OS app communicates directly with Portal for Windows. An Android phone and Wear Data Layer are not required for pairing, connection, unlock requests, or approval.
 
 ## Confirmed Windows protocol
 
@@ -25,27 +25,34 @@ Messages defined by Portal-Windows `BtMessages.cs` include:
 - `host_unlock_response`: `status`, optional `requestId`
 - `host_unlock_cancel`: `clientId`, optional `requestId`
 
-## Current implementation status
+## Implementation status
 
-- [x] Add a direct RFCOMM socket transport on Wear OS. It does not call Wear Data Layer.
-- [x] Implement the exact length-prefixed JSON framing used by Portal-Windows.
-- [x] Add the Portal service UUID and message builders.
-- [x] Declare the watch app as standalone-capable and request Bluetooth permissions in the manifest.
-- [x] Keep Android `namespace` values aligned with the existing Kotlin package names while retaining the fork's separate `applicationId`.
-- [ ] Request Bluetooth runtime permissions in the UI.
-- [ ] Add watch-side pairing flow (enter Windows pairing code and persist returned `clientId`).
-- [ ] Add secure local storage for paired PC records.
-- [ ] Add reconnect/background connection lifecycle and incoming message handling.
-- [ ] Connect the existing watch UI to the direct transport and remove phone-dependent repositories from the active flow.
-- [ ] Build and test on Galaxy Watch 4 against a real Portal-Windows host.
+- [x] Direct RFCOMM transport; no Wear Data Layer is used by the active UI.
+- [x] Exact length-prefixed JSON framing and Portal service UUID.
+- [x] Standalone Wear app declaration and Bluetooth runtime permission prompt.
+- [x] List already bonded Bluetooth devices on the watch.
+- [x] Portal pairing-code entry and application-level pairing.
+- [x] Store PC MAC, display name, and Portal client ID encrypted with Android Keystore AES-GCM.
+- [x] Restore the saved pairing and attempt a direct connection when the app opens.
+- [x] Initiate unlock requests from the watch.
+- [x] Receive Windows-originated unlock prompts and send approve/reject responses.
+- [ ] Background service / persistent connection while the UI is closed.
+- [ ] Automatic retry after an unexpected disconnect.
+- [ ] Build verification and real Galaxy Watch 4 ↔ Portal-Windows testing.
 
-## Important pairing constraint
+## First-time setup
 
-The Windows RFCOMM listener uses Bluetooth encryption with authentication. The watch and PC must first be Bluetooth-bonded at the operating-system level. The Portal application pairing code is a second, application-level step sent over RFCOMM. The watch transport currently connects only to already bonded devices; it does not silently bypass Android's system pairing flow.
+1. Pair the Galaxy Watch and Windows PC in the operating system's Bluetooth settings. The current RFCOMM client only connects to already bonded devices.
+2. Open Portal on Windows and display its Bluetooth pairing code.
+3. Open this app on the watch, grant Bluetooth permission, select the bonded PC, enter the Portal code, and tap **Pair and connect**.
+4. Once connected, use **Unlock PC** to initiate an unlock request. Windows-originated requests are shown in the watch UI with approve/reject actions.
 
-## Security notes
+System Bluetooth bonding and Portal application pairing are separate steps. The app does not silently bypass Android's system pairing flow.
 
-- Never log the pairing code or client identifiers.
-- Persist the Portal client identifier using encrypted local storage.
-- Do not persist a Windows account password on the watch. The Portal Bluetooth protocol authorizes the paired client; account credentials remain managed by the Windows host.
-- A failed, stale, or mismatched approval response must never be treated as approval.
+## Security and limitations
+
+- The pairing code is not persisted.
+- The Portal client ID and PC details are encrypted with an Android Keystore AES-GCM key.
+- No Windows account password is stored on the watch.
+- The connection currently lives only while the app process/session remains active. Background operation and automatic reconnect are not implemented yet.
+- Do not consider the feature verified until the APK builds and a real connection is tested against Portal for Windows.
