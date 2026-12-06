@@ -56,26 +56,6 @@
             android:taskAffinity="com.xxmrk888ytxx.portal.task.IncomingRequestActivity"
             android:theme="@android:style/Theme.DeviceDefault" />
 
-        <service
-            android:name=".data.service.WearPortalListenerService"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
-                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
-                <data
-                    android:host="*"
-                    android:pathPrefix="/portal"
-                    android:scheme="wear" />
-            </intent-filter>
-        </service>
-
-        <receiver
-            android:name=".data.broadcastReceiver.WearNotificationActionReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.xxmrk888ytxx.portal.wear.ACTION_ALLOW" />
-                <action android:name="com.xxmrk888ytxx.portal.wear.ACTION_DENY" />
-            </intent-filter>
-        </receiver>
+eceiver>
     </application>
 </manifest>
