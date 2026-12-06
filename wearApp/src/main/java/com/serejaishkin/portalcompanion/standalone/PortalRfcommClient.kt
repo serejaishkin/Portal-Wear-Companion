@@ -144,7 +144,8 @@ object PortalBtMessages {
         .put("type", "host_unlock_response")
         .put("clientId", clientId)
         .put("status", if (approved) "ok" else "rejected")
-        .apply { if (!requestId.isNullOrBlank()) put("requestId", requestId) }
+        // The original Android Portal client serializes nullable requestId as JSON null.
+        .put("requestId", requestId ?: JSONObject.NULL)
 
     fun hostUnlockCancel(clientId: String, requestId: String?) = JSONObject()
         .put("type", "host_unlock_cancel")
