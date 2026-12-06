@@ -57,7 +57,6 @@ fun StandaloneWatchScreen(
 
     var bondedPcs by remember { mutableStateOf<List<BondedPc>>(emptyList()) }
     var selectedPc by remember { mutableStateOf<BondedPc?>(null) }
-    var pairingCode by remember { mutableStateOf("") }
     var savedPair by remember { mutableStateOf<PortalPairingStore.SavedPair?>(null) }
     var pairingLoaded by remember { mutableStateOf(false) }
     var connected by remember { mutableStateOf(false) }
@@ -186,43 +185,28 @@ fun StandaloneWatchScreen(
                         }
 
                         if (!connected) {
-                            Text("Код сопряжения Portal", style = MaterialTheme.typography.titleSmall)
-                            BasicTextField(
-                                value = pairingCode,
-                                onValueChange = { pairingCode = it.take(12) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(8.dp),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                                singleLine = true,
-                                decorationBox = { inner ->
-                                    if (pairingCode.isEmpty()) Text("Введите код с экрана Windows")
-                                    inner()
-                                }
-                            )
-                            Button(
-                                enabled = !busy && selectedPc != null && pairingCode.isNotBlank(),
-                                onClick = {
-                                    val pc = selectedPc ?: return@Button
-                                    scope.launch {
-                                        busy = true
-                                        runCatching {
-                                            val clientId = session.pair(pc.address, pairingCode)
-                                            store.save(PortalPairingStore.SavedPair(pc.address, pc.name, clientId))
-                                            savedPair = store.load()
-                                            session.connect(pc.address, clientId)
-                                        }.onSuccess {
-                                            connected = true
-                                            pairingCode = ""
-                                            message = "Сопряжено и подключено к ${pc.name}"
-                                        }.onFailure {
-                                            message = it.message ?: "Ошибка сопряжения"
-                                        }
-                                        busy = false
+                            PairingCodeEntry(
+                                enabled = !busy && selectedPc != null,
+                                busy = busy,
+                                resetKey = connected
+                            ) { code ->
+                                val pc = selectedPc ?: return@PairingCodeEntry
+                                scope.launch {
+                                    busy = true
+                                    runCatching {
+                                        val clientId = session.pair(pc.address, code)
+                                        store.save(PortalPairingStore.SavedPair(pc.address, pc.name, clientId))
+                                        savedPair = store.load()
+                                        session.connect(pc.address, clientId)
+                                    }.onSuccess {
+                                        connected = true
+                                        message = "Сопряжено и подключено к ${pc.name}"
+                                    }.onFailure {
+                                        message = it.message ?: "Ошибка сопряжения"
                                     }
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            ) { Text(if (busy) "Подключение…" else "Сопрячь и подключить") }
+                                    busy = false
+                                }
+                            }
 
                             savedPair?.let { saved ->
                                 OutlinedButton(
@@ -297,6 +281,49 @@ fun StandaloneWatchScreen(
                         }
                     }
                 }
+        }
+    }
+}
+
+
+@Composable
+private fun PairingCodeEntry(
+    enabled: Boolean,
+    busy: Boolean,
+    resetKey: Boolean,
+    onPair: (String) -> Unit
+) {
+    var code by remember { mutableStateOf("") }
+
+    LaunchedEffect(resetKey) {
+        if (resetKey) code = ""
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text("Код сопряжения Portal", style = MaterialTheme.typography.titleSmall)
+        BasicTextField(
+            value = code,
+            onValueChange = { input -> code = input.filter(Char::isDigit).take(12) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+            singleLine = true,
+            decorationBox = { inner ->
+                if (code.isEmpty()) Text("Введите код с экрана Windows")
+                inner()
+            }
+        )
+        Button(
+            enabled = enabled && code.isNotBlank(),
+            onClick = { onPair(code) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (busy) "Подключение…" else "Сопрячь и подключить")
         }
     }
 }
