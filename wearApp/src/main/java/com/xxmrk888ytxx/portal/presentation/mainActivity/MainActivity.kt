@@ -20,9 +20,9 @@ class MainActivity @Inject constructor() : ComponentActivity() {
     private var permissionGranted = false
 
     private val bluetoothPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        permissionGranted = granted
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        permissionGranted = grants.values.all { it }
         render()
     }
 
@@ -43,10 +43,16 @@ class MainActivity @Inject constructor() : ComponentActivity() {
 
     private fun hasBluetoothPermission(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.BLUETOOTH_CONNECT
-            ) == PackageManager.PERMISSION_GRANTED
+            (
+                ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.BLUETOOTH_CONNECT
+                ) == PackageManager.PERMISSION_GRANTED &&
+                ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.BLUETOOTH_SCAN
+                ) == PackageManager.PERMISSION_GRANTED
+            )
 
     private fun render() {
         setContent {
@@ -54,7 +60,12 @@ class MainActivity @Inject constructor() : ComponentActivity() {
                 permissionGranted = permissionGranted,
                 onRequestPermission = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                        bluetoothPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.BLUETOOTH_CONNECT,
+                                Manifest.permission.BLUETOOTH_SCAN
+                            )
+                        )
                     }
                 }
             )
