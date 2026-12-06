@@ -311,7 +311,7 @@ private fun PairingCodeEntry(
         Text("КОД СОПРЯЖЕНИЯ", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         BasicTextField(
             value = code,
-            onValueChange = { input -> code = input.filter(Char::isDigit).take(12) },
+            onValueChange = { input -> code = input },
             modifier = Modifier
                 .fillMaxWidth()
                 .border(2.dp, MaterialTheme.colorScheme.primary, fieldShape)
@@ -333,8 +333,8 @@ private fun PairingCodeEntry(
             }
         )
         Button(
-            enabled = enabled && code.isNotBlank(),
-            onClick = { onPair(code) },
+            enabled = enabled && code.any(Char::isDigit),
+            onClick = { onPair(code.filter(Char::isDigit).take(12)) },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(if (busy) "Подключение…" else "Сопрячь и подключить")
