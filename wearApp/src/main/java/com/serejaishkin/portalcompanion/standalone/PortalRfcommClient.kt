@@ -130,9 +130,11 @@ object PortalBtMessages {
         .put("type", "pair_request")
         .put("code", code)
 
-    fun register(clientId: String) = JSONObject()
+    // Match the original Android Portal BluetoothDriver exactly:
+    // registration identifies the connected client by the paired Bluetooth device;
+    // the original client sends only the type discriminator.
+    fun register() = JSONObject()
         .put("type", "register")
-        .put("clientId", clientId)
 
     fun unlockRequest(clientId: String) = JSONObject()
         .put("type", "unlock_request")
