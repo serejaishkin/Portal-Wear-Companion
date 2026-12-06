@@ -16,7 +16,7 @@ val catalogVersionCode = libs.versions.app.version.code.get().toInt()
 
 
 android {
-    namespace = catalogApplicationId
+    namespace = "com.xxmrk888ytxx.portal"
     compileSdk {
         version = release(catalogCompileSdk)
     }
