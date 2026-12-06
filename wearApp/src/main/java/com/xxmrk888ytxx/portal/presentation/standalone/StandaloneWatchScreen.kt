@@ -99,7 +99,10 @@ fun StandaloneWatchScreen(
                     selectedPc = bonded
                     busy = true
                     runCatching { session.connect(saved.macAddress, saved.clientId) }
-                        .onSuccess { message = "Подключено к ${saved.deviceName}" }
+                        .onSuccess {
+                            connected = true
+                            message = "Подключено к ${saved.deviceName}"
+                        }
                         .onFailure { message = it.message ?: "Не удалось подключиться" }
                     busy = false
                 } else {
@@ -209,6 +212,7 @@ fun StandaloneWatchScreen(
                                             savedPair = store.load()
                                             session.connect(pc.address, clientId)
                                         }.onSuccess {
+                                            connected = true
                                             pairingCode = ""
                                             message = "Сопряжено и подключено к ${pc.name}"
                                         }.onFailure {
@@ -227,7 +231,10 @@ fun StandaloneWatchScreen(
                                         scope.launch {
                                             busy = true
                                             runCatching { session.connect(saved.macAddress, saved.clientId) }
-                                                .onSuccess { message = "Подключено к ${saved.deviceName}" }
+                                                .onSuccess {
+                                                    connected = true
+                                                    message = "Подключено к ${saved.deviceName}"
+                                                }
                                                 .onFailure { message = it.message ?: "Ошибка подключения" }
                                             busy = false
                                         }
